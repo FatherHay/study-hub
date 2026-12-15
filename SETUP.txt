@@ -1,0 +1,26 @@
+STUDY HUB - FIXED VERSION
+
+Folder layout:
+- index.html                 Main website
+- games/index.html           Games page
+- games/snake.html           Snake game
+- web/index.html             Browser page
+- functions/api/chat.js      Secure server-side AI endpoint for Cloudflare Pages
+
+BROWSER
+The browser can display websites that allow iframe embedding. Many websites block this for security reasons.
+Use "Open in new tab" for those websites. A normal static website cannot bypass those restrictions.
+
+ENABLE THE AI ON CLOUDFLARE PAGES
+1. Push/deploy this project to Cloudflare Pages using the repository root as the project root.
+2. In Cloudflare dashboard, open your Pages project.
+3. Go to Settings > Variables and Secrets (or Functions environment variables).
+4. Add OPENAI_API_KEY as a SECRET. Paste your own OpenAI API key as its value.
+5. Optionally add OPENAI_MODEL as a variable, e.g. gpt-4.1-mini.
+6. Save and redeploy the project.
+
+IMPORTANT:
+- Do not put your API key in index.html or any browser JavaScript.
+- API usage may cost money. Set a usage limit/budget with your AI provider.
+- Before sharing the site publicly, add rate limiting or an access control mechanism to /api/chat so strangers cannot use your API quota.
+- The AI will not respond when you open the files directly from your computer; deploy to Cloudflare Pages so /api/chat can run.
