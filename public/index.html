@@ -14,8 +14,7 @@
     .hero{margin-bottom:22px}.hero h1{margin:0 0 5px;font-size:27px}.hero p{margin:0;color:var(--muted)}
     .chat{height:min(680px,calc(100vh - 190px));min-height:420px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
     #messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}.msg{max-width:85%;padding:12px 15px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#303b55}.msg.assistant{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}.msg.error{color:#ffb8b8;border-color:#754444}
-    .composer{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}textarea{flex:1;resize:none;min-height:48px;max-height:150px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#12151c;color:var(--text);font:inherit;outline:none}textarea:focus{border-color:var(--blue)}button.primary{border:0;border-radius:10px;padding:0 20px;background:var(--accent);color:#102019;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.hint{padding:0 16px 12px;color:var(--muted);font-size:12px}
-    iframe{width:100%;height:calc(100vh - 68px);border:0;background:#fff} @media(max-width:600px){header{padding:0 12px}nav{gap:2px}nav button{padding:9px 11px;font-size:14px}#ai{padding:18px 10px}.chat{height:calc(100vh - 170px);min-height:350px}.msg{max-width:94%}.composer{padding:10px}}
+    .composer{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line);align-items:flex-end}textarea{flex:1;resize:none;min-height:48px;max-height:150px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#12151c;color:var(--text);font:inherit;outline:none}textarea:focus{border-color:var(--blue)}button.primary{border:0;border-radius:10px;padding:0 20px;min-height:48px;background:var(--accent);color:#102019;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.hint{padding:0 16px 12px;color:var(--muted);font-size:12px}.attach{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#222733;color:var(--text);font:inherit;cursor:pointer}.preview-list{display:flex;gap:8px;padding:0 14px 10px;flex-wrap:wrap}.preview{position:relative}.preview img,.msg-image{width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.preview button{position:absolute;right:-5px;top:-5px;width:22px;height:22px;border:0;border-radius:50%;background:#a43e49;color:white;cursor:pointer}.msg-images{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}.msg-image{width:110px;height:110px}.browser-frame{width:100%;height:calc(100vh - 68px);border:0;background:#0f1115}@media(max-width:600px){header{padding:0 12px}nav{gap:2px}nav button{padding:9px 11px;font-size:14px}#ai{padding:18px 10px}.chat{height:calc(100vh - 170px);min-height:350px}.msg{max-width:94%}.composer{padding:10px;gap:6px}.attach{padding:0 10px}button.primary{padding:0 12px}}
   </style>
 </head>
 <body>
@@ -32,16 +31,19 @@
     <div class="hero"><h1>Study Assistant</h1><p>Ask questions, get explanations, or work through a problem step by step.</p></div>
     <div class="chat">
       <div id="messages" aria-live="polite"><div class="msg assistant">Hey! What are you working on today?</div></div>
+      <div class="preview-list" id="imagePreviews" aria-label="Selected image previews"></div>
       <form class="composer" id="chatForm">
-        <textarea id="prompt" rows="1" placeholder="Message Study Assistant..." aria-label="Message" required></textarea>
+        <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        <button class="attach" id="attach" type="button" aria-label="Attach images" title="Attach PNG, JPG, or WEBP images">＋ Image</button>
+        <textarea id="prompt" rows="1" placeholder="Message Study Assistant..." aria-label="Message"></textarea>
         <button class="primary" id="send" type="submit">Send</button>
       </form>
-      <div class="hint" id="status">Your messages are sent to the Study Hub server and then to BazaarLink.</div>
+      <div class="hint" id="status">Attach up to 3 PNG, JPG, or WEBP images (3 MB each) and ask about them. Sent to BazaarLink for analysis.</div>
     </div>
   </section>
 
   <section id="games"><iframe title="Games" src="./games/index.html"></iframe></section>
-  <section id="web"><iframe title="Web browser" src="./web/index.html"></iframe></section>
+  <section id="web"><iframe class="browser-frame" title="Web browser" src="./web/index.html"></iframe></section>
 
   <script>
     const buttons = [...document.querySelectorAll('nav button')];
@@ -57,34 +59,105 @@
     const sendButton = document.getElementById('send');
     const status = document.getElementById('status');
     const history = [];
+    const imageInput = document.getElementById('imageInput');
+    const imagePreviews = document.getElementById('imagePreviews');
+    const attachButton = document.getElementById('attach');
+    let selectedImages = [];
+    const MAX_IMAGES = 3;
+    const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
-    function addMessage(role, content, extraClass='') {
+    function addMessage(role, content, extraClass='', images=[]) {
       const item = document.createElement('div');
       item.className = `msg ${role} ${extraClass}`.trim();
-      item.textContent = content;
+      const text = document.createElement('div');
+      text.textContent = content;
+      item.appendChild(text);
+      if (images.length) {
+        const list = document.createElement('div');
+        list.className = 'msg-images';
+        images.forEach(image => {
+          const img = document.createElement('img');
+          img.className = 'msg-image';
+          img.src = image.dataUrl;
+          img.alt = image.name || 'Attached image';
+          list.appendChild(img);
+        });
+        item.appendChild(list);
+      }
       messages.appendChild(item);
       messages.scrollTop = messages.scrollHeight;
       return item;
     }
 
-    async function sendMessage(text) {
-      history.push({role:'user', content:text});
-      addMessage('user', text);
+    function renderPreviews() {
+      imagePreviews.replaceChildren();
+      selectedImages.forEach((image, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'preview';
+        const img = document.createElement('img');
+        img.src = image.dataUrl;
+        img.alt = image.name;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', `Remove ${image.name}`);
+        remove.addEventListener('click', () => { selectedImages.splice(index, 1); renderPreviews(); });
+        wrapper.append(img, remove);
+        imagePreviews.appendChild(wrapper);
+      });
+    }
+
+    attachButton.addEventListener('click', () => imageInput.click());
+    imageInput.addEventListener('change', async () => {
+      const files = [...imageInput.files];
+      imageInput.value = '';
+      if (selectedImages.length + files.length > MAX_IMAGES) {
+        status.textContent = `You can attach up to ${MAX_IMAGES} images at a time.`;
+        return;
+      }
+      for (const file of files) {
+        if (!['image/png','image/jpeg','image/webp'].includes(file.type)) {
+          status.textContent = `${file.name}: choose a PNG, JPG, or WEBP image.`;
+          continue;
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+          status.textContent = `${file.name} is too large. Each image must be 3 MB or smaller.`;
+          continue;
+        }
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+          reader.readAsDataURL(file);
+        }).catch(error => { status.textContent = error.message; return null; });
+        if (dataUrl) selectedImages.push({dataUrl, name:file.name});
+      }
+      renderPreviews();
+    });
+
+    async function sendMessage(text, images) {
+      const content = [];
+      if (text) content.push({type:'text', text});
+      images.forEach(image => content.push({type:'image_url', image_url:{url:image.dataUrl}}));
+      const message = {role:'user', content: images.length ? content : text};
+      history.push(message);
+      addMessage('user', text || 'Please describe this image.', '', images);
       sendButton.disabled = true;
+      attachButton.disabled = true;
       promptBox.disabled = true;
       status.textContent = 'Thinking…';
       const pending = addMessage('assistant', 'Thinking…');
       try {
         const response = await fetch('/api/chat', {
           method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({messages:history})
+          body:JSON.stringify({messages:history.slice(-12)})
         });
         const raw = await response.text();
         let data = {};
         try { data = raw ? JSON.parse(raw) : {}; } catch {}
         if (!response.ok) {
           if (response.status === 404 && !data.error) {
-            throw new Error('Cloudflare cannot find /api/chat. The Pages Function is not deployed. Make sure the functions folder is at the ROOT of your GitHub project (beside index.html), then redeploy.');
+            throw new Error('Cloudflare cannot find /api/chat. The Pages Function is not deployed. Check the functions folder and redeploy.');
           }
           throw new Error(data.error || `Request failed (${response.status})`);
         }
@@ -95,9 +168,10 @@
       } catch (error) {
         pending.textContent = `Couldn't get a response: ${error.message}`;
         pending.classList.add('error');
-        status.textContent = 'Check your Cloudflare secret and Pages deployment.';
+        status.textContent = 'Check your Cloudflare secret, model support, and Pages deployment.';
       } finally {
         sendButton.disabled = false;
+        attachButton.disabled = false;
         promptBox.disabled = false;
         promptBox.focus();
         messages.scrollTop = messages.scrollHeight;
@@ -107,9 +181,12 @@
     form.addEventListener('submit', event => {
       event.preventDefault();
       const text = promptBox.value.trim();
-      if (!text || sendButton.disabled) return;
+      if ((!text && !selectedImages.length) || sendButton.disabled) return;
+      const images = selectedImages;
+      selectedImages = [];
+      imagePreviews.replaceChildren();
       promptBox.value = '';
-      sendMessage(text);
+      sendMessage(text, images);
     });
     promptBox.addEventListener('keydown', event => {
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); }
