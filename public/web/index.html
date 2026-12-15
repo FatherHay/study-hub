@@ -5,39 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Web</title>
 <style>
-  body{margin:0;font-family:system-ui,sans-serif;background:#0f1115;color:#e7e7e7}
-  .bar{display:flex;gap:8px;padding:10px 16px;background:#171a21;align-items:center}
-  .bar input{flex:1;padding:8px 10px;border-radius:6px;border:1px solid #2a2f3a;background:#1d222b;color:#e7e7e7}
-  .bar button{padding:8px 14px;border-radius:6px;border:0;background:#7fd1ae;color:#0f1115;font-weight:600;cursor:pointer}
-  .grid{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
-  .grid a{padding:8px 12px;background:#1d222b;border:1px solid #2a2f3a;border-radius:6px;color:#cfd6e2;text-decoration:none;cursor:pointer}
-  .grid a:hover{border-color:#7fd1ae}
-  #view{width:100%;height:calc(100vh - 100px);border:0;background:#fff;display:none}
-  .on{display:block !important}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1115;color:#e7e7e7}.bar{display:flex;gap:8px;padding:10px 16px;background:#171a21;align-items:center}.bar input{flex:1;min-width:100px;padding:10px;border-radius:6px;border:1px solid #2a2f3a;background:#1d222b;color:#e7e7e7;font:inherit}.bar button{padding:9px 14px;border-radius:6px;border:0;background:#7fd1ae;color:#0f1115;font-weight:600;cursor:pointer;white-space:nowrap}.bar button.secondary{background:#303744;color:#e7e7e7}.note{margin:18px 16px 8px;color:#aeb7c6;font-size:14px}.grid{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}.grid a{padding:8px 12px;background:#1d222b;border:1px solid #2a2f3a;border-radius:6px;color:#cfd6e2;text-decoration:none;cursor:pointer}.grid a:hover{border-color:#7fd1ae}#view{width:100%;height:calc(100vh - 170px);border:0;background:#fff;display:none}.on{display:block!important}@media(max-width:600px){.bar{padding:9px;gap:5px}.bar button{padding:9px;font-size:13px}.note{margin:12px;font-size:13px}}
 </style>
 </head>
 <body>
 <div class="bar">
-  <input id="url" placeholder="type a full url (https://...) and hit Go — must allow framing">
-  <button onclick="go(document.getElementById('url').value)">Go</button>
-  <button onclick="back()">Back to grid</button>
+  <input id="url" type="text" inputmode="url" autocomplete="url" placeholder="Enter a website or search the web" aria-label="Website address or search terms">
+  <button id="go" type="button">Go</button>
+  <button class="secondary" id="openTab" type="button" disabled>Open in new tab</button>
+  <button class="secondary" id="home" type="button">Home</button>
 </div>
+<p class="note">Enter any website address or search phrase. If a site blocks the preview below, use <b>Open in new tab</b>. Websites control whether they allow embedding.</p>
 <div class="grid" id="grid">
-  <a onclick="go('https://example.com')">example</a>
-  <a onclick="go('https://wikipedia.org')">wikipedia</a>
-  <!-- add more: <a onclick="go('https://site.com')">label</a> -->
+  <a href="https://www.google.com/" data-url="https://www.google.com/">Google</a>
+  <a href="https://www.wikipedia.org/" data-url="https://www.wikipedia.org/">Wikipedia</a>
+  <a href="https://www.youtube.com/" data-url="https://www.youtube.com/">YouTube</a>
+  <a href="https://www.khanacademy.org/" data-url="https://www.khanacademy.org/">Khan Academy</a>
 </div>
-<iframe id="view"></iframe>
+<iframe id="view" title="Website preview" referrerpolicy="no-referrer"></iframe>
 <script>
-function go(u){
-  if(!/^https?:\/\//.test(u)) u = 'https://' + u;
-  const v = document.getElementById('view');
-  v.src = u; v.classList.add('on');
+const address = document.getElementById('url');
+const view = document.getElementById('view');
+const openTab = document.getElementById('openTab');
+let currentUrl = '';
+
+function resolveAddress(value) {
+  const input = value.trim();
+  if (!input) return '';
+  if (/^(https?:\/\/|[a-z0-9.-]+\.[a-z]{2,})([/?#]|$)/i.test(input)) {
+    return /^https?:\/\//i.test(input) ? input : `https://${input}`;
+  }
+  return `https://www.google.com/search?q=${encodeURIComponent(input)}`;
 }
-function back(){
-  const v = document.getElementById('view');
-  v.classList.remove('on'); v.src = 'about:blank';
+function go(value = address.value) {
+  const target = resolveAddress(value);
+  if (!target) { address.focus(); return; }
+  try {
+    const parsed = new URL(target);
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+    currentUrl = parsed.href;
+    address.value = currentUrl;
+    view.src = currentUrl;
+    view.classList.add('on');
+    openTab.disabled = false;
+  } catch {
+    alert('Please enter a valid website address or search phrase.');
+  }
 }
+document.getElementById('go').addEventListener('click', () => go());
+address.addEventListener('keydown', event => { if (event.key === 'Enter') go(); });
+openTab.addEventListener('click', () => { if (currentUrl) window.open(currentUrl, '_blank', 'noopener,noreferrer'); });
+document.getElementById('home').addEventListener('click', () => {
+  view.src = 'about:blank';
+  view.classList.remove('on');
+  address.value = '';
+  currentUrl = '';
+  openTab.disabled = true;
+});
+document.querySelectorAll('[data-url]').forEach(link => link.addEventListener('click', event => {
+  event.preventDefault();
+  go(link.dataset.url);
+}));
 </script>
 </body>
 </html>
