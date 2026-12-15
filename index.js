@@ -7,7 +7,7 @@ export default {
       if (request.method === "GET") {
         return json({
           ok: true,
-          message: "Study Hub AI endpoint is deployed."
+          message: "Study Hub Gemini endpoint is working."
         });
       }
 
@@ -23,10 +23,10 @@ export default {
 };
 
 async function handleChat(request, env) {
-  const apiKey = env.OPENAI_API_KEY || env.BAZAARLINK_API_KEY;
+  const apiKey = env.OPENAI_API_KEY;
 
   if (!apiKey) {
-    return json({ error: "Missing BazaarLink API key. Add OPENAI_API_KEY as a Worker secret." }, 500);
+    return json({ error: "Missing Gemini API key." }, 500);
   }
 
   let body;
@@ -34,68 +34,74 @@ async function handleChat(request, env) {
   try {
     body = await request.json();
   } catch {
-    return json({ error: "The request body must be valid JSON." }, 400);
+    return json({ error: "Invalid JSON request." }, 400);
   }
 
-  if (!Array.isArray(body.messages) || body.messages.length === 0) {
+  if (!Array.isArray(body.messages) || !body.messages.length) {
     return json({ error: "Send at least one message." }, 400);
   }
 
   const messages = body.messages
-    .filter(m => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string")
-    .slice(-30)
-    .map(m => ({
-      role: m.role,
-      content: m.content.slice(0, 12000)
-    }));
+    .filter(m =>
+      m &&
+      ["user", "assistant"].includes(m.role) &&
+      typeof m.content === "string"
+    )
+    .slice(-30);
 
   if (!messages.length || messages[messages.length - 1].role !== "user") {
-    return json({ error: "The last message must be from the user." }, 400);
+    return json({ error: "Last message must be from the user." }, 400);
   }
 
+  const contents = messages.map(m => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content.slice(0, 12000) }]
+  }));
+
   try {
-    const upstream = await fetch(
-      "https://api.bazaarlink.ai/v1/chat/completions",
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "X-Title": "Study Hub"
+          "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: env.BAZAARLINK_MODEL || "openai/gpt-4o",
-          messages: [
-            {
-              role: "system",
-              content: "You are Study Hub, a helpful study assistant. Explain clearly, use age-appropriate language, and guide students through problems rather than simply doing all their work."
-            },
-            ...messages
-          ],
-          temperature: 0.7
+          systemInstruction: {
+            parts: [{
+              text: "You are Study Hub, a helpful study assistant. Explain clearly, use age-appropriate language, and guide students through problems rather than simply doing all their work."
+            }]
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048
+          }
         })
       }
     );
 
-    const result = await upstream.json().catch(() => ({}));
+    const result = await response.json().catch(() => ({}));
 
-    if (!upstream.ok) {
-      const detail = result?.error?.message || result?.message ||
-        `BazaarLink returned HTTP ${upstream.status}.`;
-
-      return json({ error: detail }, upstream.status);
+    if (!response.ok) {
+      return json({
+        error: result?.error?.message || `Gemini API error: ${response.status}`
+      }, response.status);
     }
 
-    const reply = result?.choices?.[0]?.message?.content;
+    const reply = result?.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("");
 
-    if (typeof reply !== "string" || !reply.trim()) {
-      return json({ error: "BazaarLink returned no text response." }, 502);
+    if (!reply || !reply.trim()) {
+      return json({ error: "Gemini returned no text response." }, 502);
     }
 
     return json({ reply: reply.trim() });
 
   } catch (error) {
-    return json({ error: `Could not reach BazaarLink: ${error.message}` }, 502);
+    return json({ error: error.message || "Could not reach Gemini." }, 502);
   }
 }
 
