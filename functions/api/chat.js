@@ -1,4 +1,3 @@
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -42,13 +41,34 @@ async function handleChat(request, env) {
     return json({ error: "Send at least one message." }, 400);
   }
 
-  const messages = body.messages
-    .filter(m => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string")
-    .slice(-30)
-    .map(m => ({
-      role: m.role,
-      content: m.content.slice(0, 12000)
-    }));
+  let messages;
+  try {
+    messages = body.messages
+    .filter(m => m && ["user", "assistant"].includes(m.role))
+    .slice(-12)
+    .map(m => {
+      if (typeof m.content === "string") {
+        return { role: m.role, content: m.content.slice(0, 12000) };
+      }
+      if (m.role !== "user" || !Array.isArray(m.content)) return null;
+      const content = [];
+      for (const part of m.content.slice(0, 4)) {
+        if (part?.type === "text" && typeof part.text === "string") {
+          content.push({ type: "text", text: part.text.slice(0, 12000) });
+        } else if (part?.type === "image_url" && typeof part.image_url?.url === "string") {
+          const match = part.image_url.url.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+=*)$/);
+          if (!match || match[2].length > 4_200_000) {
+            throw new Error("Images must be valid PNG, JPG, or WEBP files no larger than 3 MB each.");
+          }
+          content.push({ type: "image_url", image_url: { url: part.image_url.url } });
+        }
+      }
+      return content.length ? { role: m.role, content } : null;
+    })
+    .filter(Boolean);
+  } catch (error) {
+    return json({ error: error.message }, 400);
+  }
 
   if (!messages.length || messages[messages.length - 1].role !== "user") {
     return json({ error: "The last message must be from the user." }, 400);
