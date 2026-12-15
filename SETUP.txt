@@ -1,27 +1,63 @@
-STUDY HUB - BAZAARLINK SETUP
+STUDY HUB — BAZAARLINK + CLOUDFLARE PAGES SETUP
 
-1. Upload/push the contents of this project to the GitHub repository connected to Cloudflare Pages.
-2. In Cloudflare, open Workers & Pages > your Study Hub Pages project > Settings > Variables and Secrets.
-3. Add a SECRET named OPENAI_API_KEY. Paste your BazaarLink standard API key as its value. BazaarLink keys start with sk-bl-.
-   - If you already created a BAZAARLINK_API_KEY secret instead, the backend accepts that name too.
-   - Do not paste the key into index.html or any browser-side file.
-4. Save, then trigger a new deployment. The API key is read by the Cloudflare Pages Function at functions/api/chat.js.
-5. Open the deployed site and use the AI tab. It sends requests to /api/chat on your own site; the server calls BazaarLink.
+IMPORTANT: Put the CONTENTS of this ZIP directly in the ROOT of the GitHub
+repository connected to Cloudflare Pages. Do NOT leave everything inside an
+extra "study-hub-main" folder.
 
-BAZAARLINK API DETAILS
-Base URL: https://api.bazaarlink.ai/v1
-Chat endpoint: https://api.bazaarlink.ai/v1/chat/completions
-Default model: openai/gpt-4o
-Optional Cloudflare variable: BAZAARLINK_MODEL (a plain variable, e.g. openai/gpt-4o)
+Your GitHub repository root must look exactly like this:
 
-If the AI reports an authentication error, check that the key is a standard API key (not a management key), that it starts with sk-bl-, and that it has available balance/permissions. Then redeploy.
+  index.html
+  functions/
+    api/
+      chat.js
+  games/
+    index.html
+    snake.html
+  web/
+    index.html
+  SETUP.txt
 
-BROWSER LIMITATION
-The Web tab includes an address bar, search, navigation controls, an iframe preview, and an Open in new tab button. Many sites deliberately block iframe embedding. No front-end code can override another site's frame-blocking policy. Open in new tab is the supported fallback and loads the website in the user's normal browser.
+The functions folder MUST be at the project root, beside index.html.
+Cloudflare Pages Functions are discovered from the root-level /functions
+directory. If functions/ is nested inside another folder, /api/chat returns 404.
 
-PROJECT STRUCTURE
-index.html
-functions/api/chat.js
-games/index.html
-games/snake.html
-web/index.html
+CLOUDFLARE PAGES SETTINGS
+- Framework preset: None
+- Build command: leave blank
+- Build output directory: /
+- Root directory: leave blank (repository root)
+- Use Git integration so Cloudflare builds/deploys the project with Functions.
+
+BAZAARLINK SECRET
+1. Cloudflare Dashboard > Workers & Pages > your Pages project.
+2. Settings > Variables and Secrets.
+3. Add a SECRET:
+     Name: OPENAI_API_KEY
+     Value: your BazaarLink API key (starts with sk-bl-)
+4. Save and trigger a NEW deployment after adding the secret.
+
+The function also accepts a secret named BAZAARLINK_API_KEY, but use
+OPENAI_API_KEY if following the original setup instructions.
+Never put the API key in index.html or any browser-side JavaScript.
+
+VERIFY THE FUNCTION DEPLOYED
+After deployment, visit:
+  https://YOUR-PROJECT.pages.dev/api/chat
+
+You should see JSON saying ok: true and that the Study Hub AI endpoint is deployed.
+If this URL itself shows Cloudflare 404, the issue is the GitHub folder
+layout or Pages deployment configuration — not your BazaarLink key.
+
+If /api/chat shows the JSON health response but AI chat returns an error,
+then the Pages Function is deployed. The error will then identify an API key,
+model, credit, or BazaarLink API issue.
+
+BAZAARLINK API
+- Endpoint: https://api.bazaarlink.ai/v1/chat/completions
+- Default model: openai/gpt-4o
+- Optional plain-text Cloudflare variable: BAZAARLINK_MODEL
+- API key must be a standard BazaarLink API key (sk-bl-...), not a management key.
+
+The browser tab is an iframe-based preview. Some sites block embedding.
+Use "Open in new tab" for those sites; an iframe cannot override a site's
+frame-embedding security policy.
