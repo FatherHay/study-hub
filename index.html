@@ -1,75 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study Hub</title>
-<style>
-:root{color-scheme:dark;--bg:#0d1117;--panel:#151c27;--panel2:#1c2634;--line:#293548;--text:#edf3fb;--muted:#9baabd;--accent:#79dfb2;--blue:#8baeff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
-header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#111823;border-bottom:1px solid var(--line);gap:20px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:19px;letter-spacing:.2px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#79dfb2,#8baeff);display:grid;place-items:center;color:#0d1720;font-weight:900}
-nav{display:flex;gap:7px}nav button{border:0;background:transparent;color:var(--muted);padding:10px 17px;border-radius:9px;font-weight:650;cursor:pointer;font-size:14px}nav button:hover{background:var(--panel2);color:white}nav button.on{background:#26364a;color:var(--accent)}
-main{height:calc(100vh - 70px)}section{display:none;height:100%}section.on{display:flex}
-#ai{padding:28px;flex-direction:column;max-width:1000px;width:100%;margin:auto}
-.intro h1{font-size:27px;margin:0 0 5px}.intro p{margin:0;color:var(--muted)}
-.chat-shell{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
-.messages{padding:22px;overflow:auto;display:flex;flex-direction:column;gap:15px;flex:1}
-.msg{max-width:82%;padding:12px 15px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere}.assistant{background:var(--panel2);align-self:flex-start}.user{background:#244b42;align-self:flex-end}
-.chat-form{display:flex;gap:10px;padding:15px;border-top:1px solid var(--line)}.chat-form textarea{resize:vertical;min-height:48px;max-height:140px;flex:1;background:#0e1520;border:1px solid var(--line);border-radius:10px;color:white;padding:13px;font:inherit}.primary{border:0;border-radius:10px;background:var(--accent);color:#102019;font-weight:750;padding:0 20px;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}.hint{padding:0 17px 13px;color:var(--muted);font-size:12px}
-#games,#web{padding:0;flex-direction:column}iframe{width:100%;height:100%;border:0;background:#0d1117}
-@media(max-width:600px){header{padding:0 12px;height:auto;min-height:65px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}nav{width:100%;justify-content:space-between}nav button{flex:1;padding:9px 5px}main{height:calc(100vh - 110px)}#ai{padding:16px}.msg{max-width:94%}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111318">
+  <title>Study Hub</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111318;--panel:#1b1e26;--panel2:#222733;--line:#303744;--text:#f4f6fb;--muted:#a4adbd;--accent:#8bd8b5;--blue:#849dff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    header{height:68px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--panel);border-bottom:1px solid var(--line)}
+    header b{font-size:21px;letter-spacing:.2px}nav{display:flex;gap:7px}nav button{border:0;border-radius:9px;padding:10px 17px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}nav button.on{background:#303b55;color:#fff}
+    section{display:none;min-height:calc(100vh - 68px)}section.on{display:block}#ai{padding:28px 18px;max-width:1000px;margin:0 auto}
+    .hero{margin-bottom:22px}.hero h1{margin:0 0 5px;font-size:27px}.hero p{margin:0;color:var(--muted)}
+    .chat{height:min(680px,calc(100vh - 190px));min-height:420px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+    #messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}.msg{max-width:85%;padding:12px 15px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#303b55}.msg.assistant{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}.msg.error{color:#ffb8b8;border-color:#754444}
+    .composer{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}textarea{flex:1;resize:none;min-height:48px;max-height:150px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#12151c;color:var(--text);font:inherit;outline:none}textarea:focus{border-color:var(--blue)}button.primary{border:0;border-radius:10px;padding:0 20px;background:var(--accent);color:#102019;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.hint{padding:0 16px 12px;color:var(--muted);font-size:12px}
+    iframe{width:100%;height:calc(100vh - 68px);border:0;background:#fff} @media(max-width:600px){header{padding:0 12px}nav{gap:2px}nav button{padding:9px 11px;font-size:14px}#ai{padding:18px 10px}.chat{height:calc(100vh - 170px);min-height:350px}.msg{max-width:94%}.composer{padding:10px}}
+  </style>
 </head>
 <body>
-<header>
-  <div class="brand"><span class="logo">S</span> Study Hub</div>
-  <nav aria-label="Main navigation">
-    <button data-s="ai" class="on">AI Assistant</button>
-    <button data-s="games">Games</button>
-    <button data-s="web">Web Browser</button>
-  </nav>
-</header>
-<main>
+  <header>
+    <b>Study Hub</b>
+    <nav aria-label="Main navigation">
+      <button data-s="ai" class="on" type="button">AI</button>
+      <button data-s="games" type="button">Games</button>
+      <button data-s="web" type="button">Web</button>
+    </nav>
+  </header>
+
   <section class="on" id="ai">
-    <div class="intro"><h1>AI Assistant</h1><p>Ask a question, get help with homework, or work through an idea.</p></div>
-    <div class="chat-shell">
-      <div class="messages" id="messages" aria-live="polite">
-        <div class="msg assistant">Hey! I'm your Study Hub assistant. What are you working on?</div>
-      </div>
-      <form class="chat-form" id="chatForm">
-        <textarea id="prompt" placeholder="Message Study Hub AI..." aria-label="Message" required></textarea>
+    <div class="hero"><h1>Study Assistant</h1><p>Ask questions, get explanations, or work through a problem step by step.</p></div>
+    <div class="chat">
+      <div id="messages" aria-live="polite"><div class="msg assistant">Hey! What are you working on today?</div></div>
+      <form class="composer" id="chatForm">
+        <textarea id="prompt" rows="1" placeholder="Message Study Assistant..." aria-label="Message" required></textarea>
         <button class="primary" id="send" type="submit">Send</button>
       </form>
-      <div class="hint">AI responses require the Cloudflare Pages Function and an OpenAI API key configured as a secret.</div>
+      <div class="hint" id="status">Your messages are sent to the Study Hub server and then to BazaarLink.</div>
     </div>
   </section>
-  <section id="games"><iframe src="./games/index.html" title="Games"></iframe></section>
-  <section id="web"><iframe src="./web/index.html" title="Web browser"></iframe></section>
-</main>
-<script>
-const buttons=document.querySelectorAll('nav button');
-const sections=document.querySelectorAll('main section');
-buttons.forEach(button=>button.addEventListener('click',()=>{
-  buttons.forEach(b=>b.classList.toggle('on',b===button));
-  sections.forEach(s=>s.classList.toggle('on',s.id===button.dataset.s));
-}));
-const form=document.getElementById('chatForm'), promptBox=document.getElementById('prompt');
-const messages=document.getElementById('messages'), send=document.getElementById('send');
-function addMessage(text,kind){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
-form.addEventListener('submit',async e=>{
-  e.preventDefault();const message=promptBox.value.trim();if(!message)return;
-  addMessage(message,'user');promptBox.value='';send.disabled=true;send.textContent='Thinking…';
-  const waiting=addMessage('Thinking…','assistant');
-  try{
-    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||'The AI service could not respond.');
-    waiting.textContent=data.reply||'The AI returned an empty response.';
-  }catch(err){waiting.textContent='Could not reach the AI: '+err.message+' Check that the Cloudflare Pages Function is deployed and OPENAI_API_KEY is configured.';}
-  finally{send.disabled=false;send.textContent='Send';promptBox.focus();}
-});
-promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
-</script>
+
+  <section id="games"><iframe title="Games" src="./games/index.html"></iframe></section>
+  <section id="web"><iframe title="Web browser" src="./web/index.html"></iframe></section>
+
+  <script>
+    const buttons = [...document.querySelectorAll('nav button')];
+    const sections = [...document.querySelectorAll('body > section')];
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(item => item.classList.toggle('on', item === button));
+      sections.forEach(section => section.classList.toggle('on', section.id === button.dataset.s));
+    }));
+
+    const form = document.getElementById('chatForm');
+    const promptBox = document.getElementById('prompt');
+    const messages = document.getElementById('messages');
+    const sendButton = document.getElementById('send');
+    const status = document.getElementById('status');
+    const history = [];
+
+    function addMessage(role, content, extraClass='') {
+      const item = document.createElement('div');
+      item.className = `msg ${role} ${extraClass}`.trim();
+      item.textContent = content;
+      messages.appendChild(item);
+      messages.scrollTop = messages.scrollHeight;
+      return item;
+    }
+
+    async function sendMessage(text) {
+      history.push({role:'user', content:text});
+      addMessage('user', text);
+      sendButton.disabled = true;
+      promptBox.disabled = true;
+      status.textContent = 'Thinking…';
+      const pending = addMessage('assistant', 'Thinking…');
+      try {
+        const response = await fetch('/api/chat', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({messages:history})
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+        if (!data.reply) throw new Error('The AI returned an empty response.');
+        pending.textContent = data.reply;
+        history.push({role:'assistant', content:data.reply});
+        status.textContent = 'Connected to BazaarLink.';
+      } catch (error) {
+        pending.textContent = `Couldn't get a response: ${error.message}`;
+        pending.classList.add('error');
+        status.textContent = 'Check your Cloudflare secret and Pages deployment.';
+      } finally {
+        sendButton.disabled = false;
+        promptBox.disabled = false;
+        promptBox.focus();
+        messages.scrollTop = messages.scrollHeight;
+      }
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = promptBox.value.trim();
+      if (!text || sendButton.disabled) return;
+      promptBox.value = '';
+      sendMessage(text);
+    });
+    promptBox.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); }
+    });
+  </script>
 </body>
 </html>

@@ -1,26 +1,27 @@
-STUDY HUB - FIXED VERSION
+STUDY HUB - BAZAARLINK SETUP
 
-Folder layout:
-- index.html                 Main website
-- games/index.html           Games page
-- games/snake.html           Snake game
-- web/index.html             Browser page
-- functions/api/chat.js      Secure server-side AI endpoint for Cloudflare Pages
+1. Upload/push the contents of this project to the GitHub repository connected to Cloudflare Pages.
+2. In Cloudflare, open Workers & Pages > your Study Hub Pages project > Settings > Variables and Secrets.
+3. Add a SECRET named OPENAI_API_KEY. Paste your BazaarLink standard API key as its value. BazaarLink keys start with sk-bl-.
+   - If you already created a BAZAARLINK_API_KEY secret instead, the backend accepts that name too.
+   - Do not paste the key into index.html or any browser-side file.
+4. Save, then trigger a new deployment. The API key is read by the Cloudflare Pages Function at functions/api/chat.js.
+5. Open the deployed site and use the AI tab. It sends requests to /api/chat on your own site; the server calls BazaarLink.
 
-BROWSER
-The browser can display websites that allow iframe embedding. Many websites block this for security reasons.
-Use "Open in new tab" for those websites. A normal static website cannot bypass those restrictions.
+BAZAARLINK API DETAILS
+Base URL: https://api.bazaarlink.ai/v1
+Chat endpoint: https://api.bazaarlink.ai/v1/chat/completions
+Default model: openai/gpt-4o
+Optional Cloudflare variable: BAZAARLINK_MODEL (a plain variable, e.g. openai/gpt-4o)
 
-ENABLE THE AI ON CLOUDFLARE PAGES
-1. Push/deploy this project to Cloudflare Pages using the repository root as the project root.
-2. In Cloudflare dashboard, open your Pages project.
-3. Go to Settings > Variables and Secrets (or Functions environment variables).
-4. Add OPENAI_API_KEY as a SECRET. Paste your own OpenAI API key as its value.
-5. Optionally add OPENAI_MODEL as a variable, e.g. gpt-4.1-mini.
-6. Save and redeploy the project.
+If the AI reports an authentication error, check that the key is a standard API key (not a management key), that it starts with sk-bl-, and that it has available balance/permissions. Then redeploy.
 
-IMPORTANT:
-- Do not put your API key in index.html or any browser JavaScript.
-- API usage may cost money. Set a usage limit/budget with your AI provider.
-- Before sharing the site publicly, add rate limiting or an access control mechanism to /api/chat so strangers cannot use your API quota.
-- The AI will not respond when you open the files directly from your computer; deploy to Cloudflare Pages so /api/chat can run.
+BROWSER LIMITATION
+The Web tab includes an address bar, search, navigation controls, an iframe preview, and an Open in new tab button. Many sites deliberately block iframe embedding. No front-end code can override another site's frame-blocking policy. Open in new tab is the supported fallback and loads the website in the user's normal browser.
+
+PROJECT STRUCTURE
+index.html
+functions/api/chat.js
+games/index.html
+games/snake.html
+web/index.html
